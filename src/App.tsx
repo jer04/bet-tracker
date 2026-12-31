@@ -4,6 +4,9 @@ import { NewSessionScreen } from './screens/NewSessionScreen'
 import { PersonScreen } from './screens/PersonScreen'
 import { SessionsScreen } from './screens/SessionsScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
+import { useIsLocked } from './security/lock'
+import { LockScreen } from './security/LockScreen'
+import { useSecurity } from './security/securityContext'
 import { useStoreState } from './storage/storeContext'
 import { routeHref, useRoute, type Route } from './ui/router'
 import { SyncBanners } from './ui/SyncBanners'
@@ -20,6 +23,9 @@ function App() {
   // The session form has its own Save bar, so the tabs step aside.
   const showTabs = route.name !== 'newSession' && route.name !== 'editSession'
   const showNewButton = route.name === 'leaderboard' || route.name === 'sessions'
+  const locked = useIsLocked(useSecurity().lock)
+
+  if (locked) return <LockScreen />
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
