@@ -14,6 +14,11 @@ export type DateString = string
 export interface Activity {
   id: string
   name: string
+  /**
+   * Set when an activity that past sessions use is removed. It's hidden from
+   * pickers but past sessions still show its name. Unused activities are deleted outright.
+   */
+  removedAt?: string
 }
 
 export interface Person {

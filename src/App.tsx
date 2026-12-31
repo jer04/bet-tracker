@@ -1,36 +1,67 @@
+import { SettingsScreen } from './screens/SettingsScreen'
 import { useStoreState } from './storage/storeContext'
+import { routeHref, useRoute, type Route } from './ui/router'
 
-/** Temporary screen: shows that data loads and saves. Replaced by real screens in later steps. */
+const tabs: { route: Route; label: string }[] = [
+  { route: { name: 'leaderboard' }, label: 'Leaderboard' },
+  { route: { name: 'sessions' }, label: 'Sessions' },
+  { route: { name: 'settings' }, label: 'Settings' },
+]
+
 function App() {
-  const { data, load, saveError } = useStoreState()
+  const route = useRoute()
+  const { load, saveError } = useStoreState()
 
   return (
-    <main className="min-h-dvh bg-white p-6 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
-      <h1 className="text-2xl font-semibold text-green-600 dark:text-green-500">Bet Tracker</h1>
+    <div className="mx-auto flex min-h-dvh max-w-xl flex-col">
+      <main className="flex-1 px-4 pt-[max(1.5rem,env(safe-area-inset-top))] pb-28">
+        {load.status === 'recovered' && (
+          <p className="mb-4 rounded-lg bg-amber-100 p-3 text-sm text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
+            Saved data couldn't be read, so the app started fresh. The old data was kept in browser
+            storage under “{load.backupKey}”.
+          </p>
+        )}
+        {saveError && (
+          <p className="mb-4 rounded-lg bg-red-100 p-3 text-sm text-red-900 dark:bg-red-900/40 dark:text-red-200">
+            Couldn't save to this browser: {saveError}. Your latest changes will be lost when you close the app.
+          </p>
+        )}
 
-      {load.status === 'recovered' && (
-        <p className="mt-4 rounded bg-amber-100 p-3 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200">
-          Saved data couldn't be read, so the app started fresh. The old data was kept in browser
-          storage under “{load.backupKey}”.
-        </p>
-      )}
-      {saveError && (
-        <p className="mt-4 rounded bg-red-100 p-3 text-red-900 dark:bg-red-900/40 dark:text-red-200">
-          Couldn't save to this browser: {saveError}
-        </p>
-      )}
+        {route.name === 'leaderboard' && <ComingSoon title="Leaderboard" step={7} />}
+        {route.name === 'sessions' && <ComingSoon title="Sessions" step={6} />}
+        {route.name === 'settings' && <SettingsScreen />}
+      </main>
 
-      <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-        <dt className="text-zinc-500">Activities</dt>
-        <dd>{data.activities.map((a) => a.name).join(', ')}</dd>
-        <dt className="text-zinc-500">Bet labels</dt>
-        <dd>{data.betLabels.join(', ')}</dd>
-        <dt className="text-zinc-500">People</dt>
-        <dd>{data.people.length}</dd>
-        <dt className="text-zinc-500">Sessions</dt>
-        <dd>{data.sessions.length}</dd>
-      </dl>
-    </main>
+      <nav className="fixed inset-x-0 bottom-0 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+        <ul className="mx-auto flex max-w-xl">
+          {tabs.map((tab) => {
+            const active = tab.route.name === route.name
+            return (
+              <li key={tab.label} className="flex-1">
+                <a
+                  href={routeHref(tab.route)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex h-14 items-center justify-center text-sm font-medium ${
+                    active ? 'text-accent' : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  {tab.label}
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+      </nav>
+    </div>
+  )
+}
+
+function ComingSoon({ title, step }: { title: string; step: number }) {
+  return (
+    <>
+      <h1 className="text-2xl font-semibold">{title}</h1>
+      <p className="mt-2 text-ink-muted">Coming in step {step}.</p>
+    </>
   )
 }
 

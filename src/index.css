@@ -1,1 +1,39 @@
 @import "tailwindcss";
+
+/*
+ * Color tokens. Screens use these names (bg-surface, text-ink, bg-accent…)
+ * instead of raw colors, so light and dark mode are handled in one place.
+ */
+@theme {
+  --color-accent: var(--color-green-600);
+  --color-accent-strong: var(--color-green-700);
+  --color-surface: var(--color-white);
+  --color-surface-muted: var(--color-zinc-100);
+  --color-page: var(--color-zinc-50);
+  --color-ink: var(--color-zinc-900);
+  --color-ink-muted: var(--color-zinc-500);
+  --color-line: var(--color-zinc-200);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-accent: var(--color-green-500);
+    --color-accent-strong: var(--color-green-400);
+    --color-surface: var(--color-zinc-900);
+    --color-surface-muted: var(--color-zinc-800);
+    --color-page: var(--color-zinc-950);
+    --color-ink: var(--color-zinc-100);
+    --color-ink-muted: var(--color-zinc-400);
+    --color-line: var(--color-zinc-800);
+  }
+}
+
+:root {
+  color-scheme: light dark;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+}
