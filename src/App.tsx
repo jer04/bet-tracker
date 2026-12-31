@@ -1,4 +1,5 @@
 import { EditSessionScreen } from './screens/EditSessionScreen'
+import { LeaderboardScreen } from './screens/LeaderboardScreen'
 import { NewSessionScreen } from './screens/NewSessionScreen'
 import { SessionsScreen } from './screens/SessionsScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
@@ -33,7 +34,8 @@ function App() {
           </p>
         )}
 
-        {route.name === 'leaderboard' && <ComingSoon title="Leaderboard" step={7} />}
+        {route.name === 'leaderboard' && <LeaderboardScreen />}
+        {route.name === 'person' && <PersonPlaceholder id={route.id} />}
         {route.name === 'sessions' && <SessionsScreen />}
         {route.name === 'settings' && <SettingsScreen />}
         {route.name === 'newSession' && <NewSessionScreen />}
@@ -53,7 +55,9 @@ function App() {
         <nav className="fixed inset-x-0 bottom-0 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
           <ul className="mx-auto flex max-w-xl">
             {tabs.map((tab) => {
-              const active = tab.route.name === route.name
+              // A person's page belongs to the Leaderboard tab.
+              const current = route.name === 'person' ? 'leaderboard' : route.name
+              const active = tab.route.name === current
               return (
                 <li key={tab.label} className="flex-1">
                   <a
@@ -75,11 +79,17 @@ function App() {
   )
 }
 
-function ComingSoon({ title, step }: { title: string; step: number }) {
+/** Temporary until step 8. */
+function PersonPlaceholder({ id }: { id: string }) {
+  const { data } = useStoreState()
+  const name = data.people.find((p) => p.id === id)?.name ?? 'Unknown'
   return (
     <>
-      <h1 className="text-2xl font-semibold">{title}</h1>
-      <p className="mt-2 text-ink-muted">Coming in step {step}.</p>
+      <a href={routeHref({ name: 'leaderboard' })} className="text-sm font-medium text-accent">
+        ‹ Leaderboard
+      </a>
+      <h1 className="mt-2 text-2xl font-semibold">{name}</h1>
+      <p className="mt-2 text-ink-muted">Their detail page is coming in step 8.</p>
     </>
   )
 }

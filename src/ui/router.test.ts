@@ -9,6 +9,7 @@ describe('routes', () => {
       { name: 'settings' },
       { name: 'newSession' },
       { name: 'editSession', id: '6f1c-a2' },
+      { name: 'person', id: 'p/1 x' },
     ]
     for (const r of routes) expect(parseRoute(routeHref(r))).toEqual(r)
   })

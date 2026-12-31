@@ -11,6 +11,7 @@ export type Route =
   | { name: 'settings' }
   | { name: 'newSession' }
   | { name: 'editSession'; id: string }
+  | { name: 'person'; id: string }
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, '')
@@ -19,6 +20,8 @@ export function parseRoute(hash: string): Route {
   if (path === 'new') return { name: 'newSession' }
   const edit = /^session\/(.+)$/.exec(path)
   if (edit) return { name: 'editSession', id: decodeURIComponent(edit[1]) }
+  const person = /^person\/(.+)$/.exec(path)
+  if (person) return { name: 'person', id: decodeURIComponent(person[1]) }
   return { name: 'leaderboard' }
 }
 
@@ -30,6 +33,8 @@ export function routeHref(route: Route): string {
       return '#/new'
     case 'editSession':
       return `#/session/${encodeURIComponent(route.id)}`
+    case 'person':
+      return `#/person/${encodeURIComponent(route.id)}`
     default:
       return `#/${route.name}`
   }
