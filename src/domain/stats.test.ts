@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filterSessions, leaderboard, resolveRange, sessionNets } from './stats'
+import { filterSessions, leaderboard, personStats, resolveRange, sessionNets } from './stats'
 import type { Bet, Person, Session } from './types'
 
 let nextId = 0
@@ -117,5 +117,49 @@ describe('date ranges and filters', () => {
     expect(
       filterSessions(all, { range: { kind: 'custom', from: '2025-12-31', to: '2026-01-01' } }, today),
     ).toEqual([a, b])
+  })
+})
+
+describe('personStats', () => {
+  const sessions = [
+    session('2026-03-01', 'golf', ['ann', 'bob'], [h2h('ann', 'bob', 1500)]),
+    session('2026-01-10', 'poker', ['ann', 'bob', 'cat'], [pot({ ann: [2000, 0], bob: [2000, 4000], cat: [2000, 2000] })]),
+    session('2026-02-01', 'poker', ['ann', 'bob'], [pot({ ann: [2000, 2500], bob: [2000, 1500] })]),
+    session('2026-04-01', 'poker', ['bob', 'cat'], [h2h('cat', 'bob', 100)]), // Ann not in it
+  ]
+  const ann = personStats(sessions, 'ann')
+
+  it('totals their record across sessions they bet in', () => {
+    expect(ann).toMatchObject({ net: 0, played: 3, up: 2, down: 1 })
+  })
+
+  it('builds the running total oldest first', () => {
+    expect(ann.sessions.map((s) => [s.session.date, s.net, s.cumulative])).toEqual([
+      ['2026-01-10', -2000, -2000],
+      ['2026-02-01', 500, -1500],
+      ['2026-03-01', 1500, 0],
+    ])
+  })
+
+  it('breaks it down by activity, most played first', () => {
+    expect(ann.byActivity).toEqual([
+      { activityId: 'poker', net: -1500, played: 2, up: 1, down: 1 },
+      { activityId: 'golf', net: 1500, played: 1, up: 1, down: 0 },
+    ])
+  })
+
+  it('finds their best and worst session', () => {
+    expect(ann.biggestWin?.session.date).toBe('2026-03-01')
+    expect(ann.worstLoss?.session.date).toBe('2026-01-10')
+  })
+
+  it('has no worst loss for someone who never lost', () => {
+    const cat = personStats(sessions, 'cat')
+    expect(cat.worstLoss).toBeUndefined()
+    expect(cat.biggestWin?.net).toBe(100)
+  })
+
+  it('is empty for someone with no bets', () => {
+    expect(personStats(sessions, 'nobody')).toMatchObject({ net: 0, played: 0, sessions: [], byActivity: [] })
   })
 })

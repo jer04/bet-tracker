@@ -1,6 +1,7 @@
 import { EditSessionScreen } from './screens/EditSessionScreen'
 import { LeaderboardScreen } from './screens/LeaderboardScreen'
 import { NewSessionScreen } from './screens/NewSessionScreen'
+import { PersonScreen } from './screens/PersonScreen'
 import { SessionsScreen } from './screens/SessionsScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { useStoreState } from './storage/storeContext'
@@ -35,7 +36,7 @@ function App() {
         )}
 
         {route.name === 'leaderboard' && <LeaderboardScreen />}
-        {route.name === 'person' && <PersonPlaceholder id={route.id} />}
+        {route.name === 'person' && <PersonScreen id={route.id} />}
         {route.name === 'sessions' && <SessionsScreen />}
         {route.name === 'settings' && <SettingsScreen />}
         {route.name === 'newSession' && <NewSessionScreen />}
@@ -79,19 +80,5 @@ function App() {
   )
 }
 
-/** Temporary until step 8. */
-function PersonPlaceholder({ id }: { id: string }) {
-  const { data } = useStoreState()
-  const name = data.people.find((p) => p.id === id)?.name ?? 'Unknown'
-  return (
-    <>
-      <a href={routeHref({ name: 'leaderboard' })} className="text-sm font-medium text-accent">
-        ‹ Leaderboard
-      </a>
-      <h1 className="mt-2 text-2xl font-semibold">{name}</h1>
-      <p className="mt-2 text-ink-muted">Their detail page is coming in step 8.</p>
-    </>
-  )
-}
 
 export default App

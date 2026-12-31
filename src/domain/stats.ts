@@ -122,3 +122,73 @@ export function leaderboard(sessions: Session[], people: Person[]): LeaderboardR
   })
   return rows
 }
+
+// ── One person ────────────────────────────────────────────────────────────
+
+export interface PersonSession {
+  session: Session
+  net: Cents
+  /** Running total up to and including this session, in date order. */
+  cumulative: Cents
+}
+
+export interface ActivityLine {
+  activityId: string
+  net: Cents
+  played: number
+  up: number
+  down: number
+}
+
+export interface PersonStats {
+  net: Cents
+  played: number
+  up: number
+  down: number
+  /** Oldest first: the order the running total builds in. */
+  sessions: PersonSession[]
+  /** Most played first. */
+  byActivity: ActivityLine[]
+  /** Their best and worst single session. Undefined if they never won / never lost one. */
+  biggestWin?: PersonSession
+  worstLoss?: PersonSession
+}
+
+/** Everything for a person's page: every session they had a bet in. */
+export function personStats(sessions: Session[], personId: string): PersonStats {
+  const theirs = sessions
+    .filter((s) => bettorsIn(s).has(personId))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.createdAt.localeCompare(b.createdAt))
+
+  let running = 0
+  const rows: PersonSession[] = theirs.map((session) => {
+    const net = sessionNets(session).get(personId) ?? 0
+    running += net
+    return { session, net, cumulative: running }
+  })
+
+  const byActivity = new Map<string, ActivityLine>()
+  for (const { session, net } of rows) {
+    const line = byActivity.get(session.activityId) ?? { activityId: session.activityId, net: 0, played: 0, up: 0, down: 0 }
+    line.net += net
+    line.played += 1
+    if (net > 0) line.up += 1
+    if (net < 0) line.down += 1
+    byActivity.set(session.activityId, line)
+  }
+
+  // Ties go to the most recent session.
+  const best = rows.reduce<PersonSession | undefined>((acc, r) => (r.net > 0 && (!acc || r.net >= acc.net) ? r : acc), undefined)
+  const worst = rows.reduce<PersonSession | undefined>((acc, r) => (r.net < 0 && (!acc || r.net <= acc.net) ? r : acc), undefined)
+
+  return {
+    net: running,
+    played: rows.length,
+    up: rows.filter((r) => r.net > 0).length,
+    down: rows.filter((r) => r.net < 0).length,
+    sessions: rows,
+    byActivity: [...byActivity.values()].sort((a, b) => b.played - a.played || b.net - a.net),
+    biggestWin: best,
+    worstLoss: worst,
+  }
+}
