@@ -15,10 +15,18 @@ export interface StoreState {
   saveError: string | null
 }
 
+/**
+ * Where a change came from. 'local' is something done on this device and
+ * needs backing up; 'remote' is data pulled from the backup and doesn't.
+ */
+export type ChangeOrigin = 'local' | 'remote'
+
 export interface Store {
   getState(): StoreState
-  update(change: (data: AppData) => AppData): void
+  update(change: (data: AppData) => AppData, origin?: ChangeOrigin): void
   subscribe(listener: () => void): () => void
+  /** Called after each update() with where it came from. Not called for reload(). */
+  onChange(listener: (origin: ChangeOrigin) => void): () => void
   /** Re-reads storage, e.g. after another tab saved a change. */
   reload(): void
 }
@@ -33,6 +41,7 @@ export function createStore(storage: KeyValueStorage): Store {
     state = { data: seedData(), load: { status: 'seeded' }, saveError: errorMessage(err) }
   }
   const listeners = new Set<() => void>()
+  const changeListeners = new Set<(origin: ChangeOrigin) => void>()
 
   const setState = (next: StoreState) => {
     state = next
@@ -42,7 +51,7 @@ export function createStore(storage: KeyValueStorage): Store {
   return {
     getState: () => state,
 
-    update(change) {
+    update(change, origin = 'local') {
       const next = change(state.data)
       let saveError: string | null = null
       try {
@@ -51,11 +60,17 @@ export function createStore(storage: KeyValueStorage): Store {
         saveError = errorMessage(err)
       }
       setState({ ...state, data: next, saveError })
+      changeListeners.forEach((l) => l(origin))
     },
 
     subscribe(listener) {
       listeners.add(listener)
       return () => listeners.delete(listener)
+    },
+
+    onChange(listener) {
+      changeListeners.add(listener)
+      return () => changeListeners.delete(listener)
     },
 
     reload() {

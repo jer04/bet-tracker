@@ -6,6 +6,7 @@ import { SessionsScreen } from './screens/SessionsScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { useStoreState } from './storage/storeContext'
 import { routeHref, useRoute, type Route } from './ui/router'
+import { SyncBanners } from './ui/SyncBanners'
 
 const tabs: { route: Route; label: string }[] = [
   { route: { name: 'leaderboard' }, label: 'Leaderboard' },
@@ -34,6 +35,8 @@ function App() {
             Couldn't save to this browser: {saveError}. Your latest changes will be lost when you close the app.
           </p>
         )}
+
+        <SyncBanners route={route} />
 
         {route.name === 'leaderboard' && <LeaderboardScreen />}
         {route.name === 'person' && <PersonScreen id={route.id} />}

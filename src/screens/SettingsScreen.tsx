@@ -21,11 +21,13 @@ import {
 import type { Activity, Person } from '../domain/types'
 import { useStore, useStoreState } from '../storage/storeContext'
 import { Button, Chip, FieldError, Section, TextInput } from '../ui/controls'
+import { BackupSection } from './settings/BackupSection'
 
 export function SettingsScreen() {
   return (
     <>
       <h1 className="mb-6 text-2xl font-semibold">Settings</h1>
+      <BackupSection />
       <RosterSection />
       <ActivitiesSection />
       <BetLabelsSection />
