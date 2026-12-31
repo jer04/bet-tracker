@@ -211,6 +211,22 @@ export function createSyncEngine({ store, storage, makeApi, now = () => new Date
       }
     },
 
+    /**
+     * Throws away this device's copy and reloads it from the backup, losing
+     * any changes not yet backed up. For recovering a device in a bad state.
+     * Throws GistError if the backup can't be read, leaving local data alone.
+     */
+    async resetFromBackup() {
+      const config = loadConfig(storage)
+      if (!config) throw new GistError('other', 'Backup isn’t set up on this device.')
+      clearTimeout(timer)
+      const remote = await makeApi(config.token).read(config.gistId)
+      if (!remote.data) throw new GistError('other', 'The backup is missing or unreadable, so nothing was cleared.')
+      store.update(() => remote.data!, 'remote')
+      updateConfig({ baseVersion: remote.version, pending: false, lastSyncedAt: stamp() })
+      emit({ kind: 'synced' })
+    },
+
     /** Conflict: replace this device's data with the backup. */
     useBackup() {
       if (status.kind !== 'conflict' || !status.remote) return

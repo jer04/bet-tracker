@@ -250,6 +250,33 @@ describe('conflicts', () => {
   })
 })
 
+describe('clearing the local cache', () => {
+  it('replaces this device’s data with the backup, unsynced changes included', async () => {
+    const gh = fakeGitHub()
+    const phone = device(gh)
+    phone.store.update(addPerson('Ann'))
+    await phone.engine.connect('t')
+    gh.offline = true
+    phone.store.update(addPerson('Typo'))
+    await vi.advanceTimersByTimeAsync(1500)
+    gh.offline = false
+
+    await phone.engine.resetFromBackup()
+    expect(names(phone.store.getState().data)).toEqual(['Ann'])
+    expect(phone.engine.getState()).toMatchObject({ pending: false, status: { kind: 'synced' } })
+  })
+
+  it('leaves local data alone if the backup can’t be reached', async () => {
+    const gh = fakeGitHub()
+    const phone = device(gh)
+    phone.store.update(addPerson('Ann'))
+    await phone.engine.connect('t')
+    gh.offline = true
+    await expect(phone.engine.resetFromBackup()).rejects.toThrow()
+    expect(names(phone.store.getState().data)).toEqual(['Ann'])
+  })
+})
+
 describe('errors and disconnecting', () => {
   it('reports a revoked token', async () => {
     const gh = fakeGitHub()
