@@ -5,17 +5,33 @@ import { useSyncExternalStore } from 'react'
  * GitHub Pages without server setup, and the phone's back gesture works.
  */
 
-export type Route = { name: 'leaderboard' } | { name: 'sessions' } | { name: 'settings' }
+export type Route =
+  | { name: 'leaderboard' }
+  | { name: 'sessions' }
+  | { name: 'settings' }
+  | { name: 'newSession' }
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, '')
   if (path === 'sessions') return { name: 'sessions' }
   if (path === 'settings') return { name: 'settings' }
+  if (path === 'new') return { name: 'newSession' }
   return { name: 'leaderboard' }
 }
 
 export function routeHref(route: Route): string {
-  return route.name === 'leaderboard' ? '#/' : `#/${route.name}`
+  switch (route.name) {
+    case 'leaderboard':
+      return '#/'
+    case 'newSession':
+      return '#/new'
+    default:
+      return `#/${route.name}`
+  }
+}
+
+export function navigate(route: Route): void {
+  window.location.hash = routeHref(route)
 }
 
 const subscribe = (onChange: () => void) => {

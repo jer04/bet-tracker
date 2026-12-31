@@ -67,6 +67,7 @@ describe('betProblems', () => {
     expect(betProblems(h2h())).toEqual([])
     expect(betProblems(h2h({ playerIds: ['ann', 'ann'] }))).toContain('Pick two different players.')
     expect(betProblems(h2h({ winnerId: 'cat' }))).toContain('Pick a winner.')
+    expect(betProblems(h2h({ playerIds: ['', ''], winnerId: '' }))).toContain('Pick a winner.')
     expect(betProblems(h2h({ amount: 0 }))).toContain('Enter an amount.')
   })
 })

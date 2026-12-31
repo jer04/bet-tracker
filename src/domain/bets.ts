@@ -43,7 +43,7 @@ function h2hProblems(bet: H2HBet): string[] {
   const problems: string[] = []
   const [a, b] = bet.playerIds
   if (!a || !b || a === b) problems.push('Pick two different players.')
-  if (!bet.playerIds.includes(bet.winnerId)) problems.push('Pick a winner.')
+  if (!bet.winnerId || !bet.playerIds.includes(bet.winnerId)) problems.push('Pick a winner.')
   if (!isValidAmount(bet.amount) || bet.amount === 0) problems.push('Enter an amount.')
   return problems
 }

@@ -35,6 +35,76 @@ export function TextInput({ className = '', ...props }: InputHTMLAttributes<HTML
   )
 }
 
+/** A dollar amount field with the phone's number keypad. Value is the text as typed. */
+export function MoneyInput({
+  value,
+  onChange,
+  invalid,
+  dollarSign = true,
+  className = '',
+  ...props
+}: Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> & {
+  value: string
+  onChange: (text: string) => void
+  invalid?: boolean
+  /** Off in tight table cells, where the column heading makes the unit clear. */
+  dollarSign?: boolean
+}) {
+  return (
+    <div className={`relative ${className}`}>
+      {dollarSign && (
+        <span className="pointer-events-none absolute inset-y-0 left-2 flex items-center text-sm text-ink-muted">$</span>
+      )}
+      <input
+        type="text"
+        inputMode="decimal"
+        autoComplete="off"
+        placeholder="0"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onFocus={(e) => e.target.select()}
+        aria-invalid={invalid || undefined}
+        className={`min-h-10 w-full rounded-lg border bg-surface pr-2 text-right ${dollarSign ? 'pl-5' : 'pl-2'} text-base tabular-nums text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 ${
+          invalid ? 'border-red-500 focus:ring-red-500/30' : 'border-line focus:border-accent focus:ring-accent/30'
+        }`}
+        {...props}
+      />
+    </div>
+  )
+}
+
+/** Two or more mutually exclusive options shown side by side. */
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: {
+  value: T
+  options: { value: T; label: string }[]
+  onChange: (value: T) => void
+  label: string
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg border border-line bg-surface-muted p-0.5">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={`min-h-8 rounded-md px-3 text-sm font-medium ${
+            value === o.value ? 'bg-surface text-ink shadow-sm' : 'text-ink-muted hover:text-ink'
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 /** A toggleable pill, e.g. for tags. */
 export function Chip({
   selected,
