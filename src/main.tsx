@@ -11,6 +11,7 @@ import { StoreProvider } from './storage/StoreProvider'
 import { createSyncEngine } from './sync/engine'
 import { createGistApi } from './sync/gistApi'
 import { SyncProvider } from './sync/SyncProvider'
+import { UpdateBanner } from './ui/UpdateBanner'
 
 const storage = browserStorage()
 const store = createStore(storage)
@@ -38,5 +39,6 @@ createRoot(document.getElementById('root')!).render(
         </SyncProvider>
       </StoreProvider>
     </SecurityProvider>
+    <UpdateBanner />
   </StrictMode>,
 )
