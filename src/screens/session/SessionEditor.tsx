@@ -28,13 +28,18 @@ import { PotBetEditor } from './PotBetEditor'
 export function SessionEditor({
   initial,
   title,
+  saveLabel = 'Save session',
   onDraftChange,
   onSaved,
   onCancel,
+  onDelete,
   resumed,
 }: {
   initial: SessionDraft
   title: string
+  saveLabel?: string
+  /** Shown as a Delete button at the bottom when editing a saved session. */
+  onDelete?: () => void
   onDraftChange?: (draft: SessionDraft) => void
   onSaved: () => void
   onCancel: (dirty: boolean) => void
@@ -173,10 +178,16 @@ export function SessionEditor({
         </div>
       )}
 
+      {onDelete && (
+        <Button variant="danger" className="mt-8 w-full" onClick={onDelete}>
+          Delete session
+        </Button>
+      )}
+
       <div className="fixed inset-x-0 bottom-0 border-t border-line bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
         <div className="mx-auto max-w-xl">
           <Button variant="primary" className="w-full min-h-12 text-base" onClick={save}>
-            Save session
+            {saveLabel}
           </Button>
         </div>
       </div>
@@ -257,7 +268,9 @@ function PlayerPicker({ draft, onChange }: { draft: SessionDraft; onChange: (ids
   const [adding, setAdding] = useState(false)
   const [name, setName] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const people = pickerOrder(data.people, draft.activityId)
+  // People since removed from the roster still show if they're in this session, so they can be taken out.
+  const removedHere = data.people.filter((p) => p.removedAt && draft.participantIds.includes(p.id))
+  const people = [...pickerOrder(data.people, draft.activityId), ...removedHere]
 
   const toggle = (id: string) =>
     onChange(draft.participantIds.includes(id) ? draft.participantIds.filter((x) => x !== id) : [...draft.participantIds, id])
@@ -278,6 +291,7 @@ function PlayerPicker({ draft, onChange }: { draft: SessionDraft; onChange: (ids
         {people.map((p) => (
           <Chip key={p.id} selected={draft.participantIds.includes(p.id)} onToggle={() => toggle(p.id)}>
             {p.name}
+            {p.removedAt && <span className="text-ink-muted"> (removed)</span>}
           </Chip>
         ))}
         {!adding && (

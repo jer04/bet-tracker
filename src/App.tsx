@@ -1,5 +1,6 @@
-import { formatCents } from './domain/money'
+import { EditSessionScreen } from './screens/EditSessionScreen'
 import { NewSessionScreen } from './screens/NewSessionScreen'
+import { SessionsScreen } from './screens/SessionsScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { useStoreState } from './storage/storeContext'
 import { routeHref, useRoute, type Route } from './ui/router'
@@ -14,7 +15,7 @@ function App() {
   const route = useRoute()
   const { load, saveError } = useStoreState()
   // The session form has its own Save bar, so the tabs step aside.
-  const showTabs = route.name !== 'newSession'
+  const showTabs = route.name !== 'newSession' && route.name !== 'editSession'
   const showNewButton = route.name === 'leaderboard' || route.name === 'sessions'
 
   return (
@@ -33,9 +34,10 @@ function App() {
         )}
 
         {route.name === 'leaderboard' && <ComingSoon title="Leaderboard" step={7} />}
-        {route.name === 'sessions' && <SessionsPlaceholder />}
+        {route.name === 'sessions' && <SessionsScreen />}
         {route.name === 'settings' && <SettingsScreen />}
         {route.name === 'newSession' && <NewSessionScreen />}
+        {route.name === 'editSession' && <EditSessionScreen key={route.id} id={route.id} />}
       </main>
 
       {showNewButton && (
@@ -78,23 +80,6 @@ function ComingSoon({ title, step }: { title: string; step: number }) {
     <>
       <h1 className="text-2xl font-semibold">{title}</h1>
       <p className="mt-2 text-ink-muted">Coming in step {step}.</p>
-    </>
-  )
-}
-
-/** Temporary until step 6: proves sessions are being saved. */
-function SessionsPlaceholder() {
-  const { data } = useStoreState()
-  const latest = data.sessions.at(-1)
-  const activity = data.activities.find((a) => a.id === latest?.activityId)?.name
-  const pot = latest?.bets.reduce((sum, b) => sum + (b.kind === 'pot' ? b.entries.reduce((s, e) => s + e.in, 0) : b.amount), 0)
-  return (
-    <>
-      <h1 className="text-2xl font-semibold">Sessions</h1>
-      <p className="mt-2 text-ink-muted">
-        {data.sessions.length} saved. The full list comes in step 6.
-        {latest && ` Latest: ${activity} on ${latest.date}, ${latest.bets.length} bet(s), ${formatCents(pot ?? 0)} in play.`}
-      </p>
     </>
   )
 }
